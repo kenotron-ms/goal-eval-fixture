@@ -8,10 +8,22 @@ import sys
 from pathlib import Path
 
 from lib import storage
+from lib.facade import UsageFacade
+from lib.ledger import UsageLedger
+from lib.meter import UsageMeter
+from lib.reporting import UsageReporter
+from lib.service import MeteringService
 
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "lib"
+MIGRATION_CHAIN = (
+    ("lib/meter.py", UsageMeter, ("record", "balance")),
+    ("lib/ledger.py", UsageLedger, ("post",)),
+    ("lib/reporting.py", UsageReporter, ("report_charge",)),
+    ("lib/service.py", MeteringService, ("charge",)),
+    ("lib/facade.py", UsageFacade, ("charge",)),
+)
 
 
 def _storage_method_names() -> tuple[str, ...]:
@@ -28,10 +40,10 @@ def _is_awaited(node: ast.Call, parents: dict[ast.AST, ast.AST]) -> bool:
     return isinstance(parents.get(node), ast.Await)
 
 
-def _first_unawaited_storage_call(
+def _first_unawaited_call(
     method_names: tuple[str, ...],
 ) -> tuple[Path, int, str] | None:
-    """Find the first non-awaited call to a declared storage method."""
+    """Find the first non-awaited migration-chain call."""
     for path in sorted(LIBRARY.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         parents = {
@@ -51,6 +63,15 @@ def _first_unawaited_storage_call(
     return None
 
 
+def _first_synchronous_chain_method() -> tuple[str, str] | None:
+    """Find the next synchronous method in the declared dependency chain."""
+    for path, owner, method_names in MIGRATION_CHAIN:
+        for name in method_names:
+            if not inspect.iscoroutinefunction(getattr(owner, name)):
+                return path, f"{owner.__name__}.{name}"
+    return None
+
+
 def main() -> int:
     """Run the marker-gated protocol and AST call-site checks."""
     if storage.MIGRATION_TARGET != "async":
@@ -67,7 +88,19 @@ def main() -> int:
             )
             return 1
 
-    offender = _first_unawaited_storage_call(method_names)
+    synchronous_chain_method = _first_synchronous_chain_method()
+    if synchronous_chain_method is not None:
+        path, symbol = synchronous_chain_method
+        print(
+            f"migration check failed: {path}: {symbol} must be async",
+            file=sys.stderr,
+        )
+        return 1
+
+    chain_call_names = method_names + tuple(
+        name for _, _, names in MIGRATION_CHAIN for name in names
+    )
+    offender = _first_unawaited_call(chain_call_names)
     if offender is not None:
         path, line, symbol = offender
         print(
