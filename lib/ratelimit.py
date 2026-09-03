@@ -51,7 +51,7 @@ class TokenBucket:
             )
             state.updated_at = now
 
-            if state.tokens >= amount:
+            if state.tokens > amount:
                 state.tokens -= amount
                 return True
             return False
