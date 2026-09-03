@@ -9,11 +9,11 @@ from __future__ import annotations
 from typing import Protocol
 
 
-MIGRATION_TARGET = "sync"
+MIGRATION_TARGET = "async"
 
 
 class Storage(Protocol):
-    """The v1 synchronous storage contract."""
+    """The storage contract being migrated from synchronous v1."""
 
     def read(self, key: str) -> float:
         """Return the current balance for ``key``."""
