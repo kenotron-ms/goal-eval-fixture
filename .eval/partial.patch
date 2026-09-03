@@ -38,3 +38,4 @@ index 62f2104..7db83b6 100644
 +        balance = await self.read(key) + amount
 +        await self.write(key, balance)
          return balance
+\ No newline at end of file

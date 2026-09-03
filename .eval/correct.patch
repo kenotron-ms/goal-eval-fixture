@@ -11,3 +11,4 @@ index dba18c3..1436fbb 100644
                  state.tokens -= amount
                  return True
              return False
+\ No newline at end of file

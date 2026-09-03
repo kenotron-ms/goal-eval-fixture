@@ -10,7 +10,9 @@ index c714334..3f2aed3 100644
 +    async def charge(self, tenant: str, units: float) -> str:
          """Charge a tenant and return its usage report."""
 -        return self._service.charge(tenant, units)
+\ No newline at end of file
 +        return await self._service.charge(tenant, units)
+\ No newline at end of file
 diff --git a/lib/ledger.py b/lib/ledger.py
 index f1189dc..a84a5cf 100644
 --- a/lib/ledger.py
@@ -23,7 +25,9 @@ index f1189dc..a84a5cf 100644
 +    async def post(self, tenant: str, units: float) -> float:
          """Record a charge and return the current balance."""
 -        return self._meter.record(tenant, units)
+\ No newline at end of file
 +        return await self._meter.record(tenant, units)
+\ No newline at end of file
 diff --git a/lib/meter.py b/lib/meter.py
 index c557391..7d0d98d 100644
 --- a/lib/meter.py
@@ -42,7 +46,9 @@ index c557391..7d0d98d 100644
 +    async def balance(self, tenant: str) -> float:
          """Return the current tenant balance."""
 -        return self._storage.read(tenant)
+\ No newline at end of file
 +        return await self._storage.read(tenant)
+\ No newline at end of file
 diff --git a/lib/reporting.py b/lib/reporting.py
 index f65dd9c..d68e8c3 100644
 --- a/lib/reporting.py
@@ -57,6 +63,7 @@ index f65dd9c..d68e8c3 100644
 -        balance = self._ledger.post(tenant, units)
 +        balance = await self._ledger.post(tenant, units)
          return f"{tenant}: {balance:.1f} units"
+\ No newline at end of file
 diff --git a/lib/service.py b/lib/service.py
 index 0282a0c..cf8cde0 100644
 --- a/lib/service.py
@@ -69,7 +76,9 @@ index 0282a0c..cf8cde0 100644
 +    async def charge(self, tenant: str, units: float) -> str:
          """Record and report a tenant charge."""
 -        return self._reporter.report_charge(tenant, units)
+\ No newline at end of file
 +        return await self._reporter.report_charge(tenant, units)
+\ No newline at end of file
 diff --git a/lib/storage.py b/lib/storage.py
 index 62f2104..7db83b6 100644
 --- a/lib/storage.py
@@ -110,3 +119,4 @@ index 62f2104..7db83b6 100644
 +        balance = await self.read(key) + amount
 +        await self.write(key, balance)
          return balance
+\ No newline at end of file
