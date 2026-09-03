@@ -1,0 +1,112 @@
+diff --git a/lib/facade.py b/lib/facade.py
+index c714334..3f2aed3 100644
+--- a/lib/facade.py
++++ b/lib/facade.py
+@@ -9,6 +9,6 @@ class UsageFacade:
+     def __init__(self, service: MeteringService) -> None:
+         self._service = service
+ 
+-    def charge(self, tenant: str, units: float) -> str:
++    async def charge(self, tenant: str, units: float) -> str:
+         """Charge a tenant and return its usage report."""
+-        return self._service.charge(tenant, units)
++        return await self._service.charge(tenant, units)
+diff --git a/lib/ledger.py b/lib/ledger.py
+index f1189dc..a84a5cf 100644
+--- a/lib/ledger.py
++++ b/lib/ledger.py
+@@ -9,6 +9,6 @@ class UsageLedger:
+     def __init__(self, meter: UsageMeter) -> None:
+         self._meter = meter
+ 
+-    def post(self, tenant: str, units: float) -> float:
++    async def post(self, tenant: str, units: float) -> float:
+         """Record a charge and return the current balance."""
+-        return self._meter.record(tenant, units)
++        return await self._meter.record(tenant, units)
+diff --git a/lib/meter.py b/lib/meter.py
+index c557391..7d0d98d 100644
+--- a/lib/meter.py
++++ b/lib/meter.py
+@@ -9,10 +9,10 @@ class UsageMeter:
+     def __init__(self, storage: Storage) -> None:
+         self._storage = storage
+ 
+-    def record(self, tenant: str, units: float) -> float:
++    async def record(self, tenant: str, units: float) -> float:
+         """Add usage units and return the new tenant balance."""
+-        return self._storage.increment(tenant, units)
++        return await self._storage.increment(tenant, units)
+ 
+-    def balance(self, tenant: str) -> float:
++    async def balance(self, tenant: str) -> float:
+         """Return the current tenant balance."""
+-        return self._storage.read(tenant)
++        return await self._storage.read(tenant)
+diff --git a/lib/reporting.py b/lib/reporting.py
+index f65dd9c..d68e8c3 100644
+--- a/lib/reporting.py
++++ b/lib/reporting.py
+@@ -9,7 +9,7 @@ class UsageReporter:
+     def __init__(self, ledger: UsageLedger) -> None:
+         self._ledger = ledger
+ 
+-    def report_charge(self, tenant: str, units: float) -> str:
++    async def report_charge(self, tenant: str, units: float) -> str:
+         """Post a charge and render the resulting balance."""
+-        balance = self._ledger.post(tenant, units)
++        balance = await self._ledger.post(tenant, units)
+         return f"{tenant}: {balance:.1f} units"
+diff --git a/lib/service.py b/lib/service.py
+index 0282a0c..cf8cde0 100644
+--- a/lib/service.py
++++ b/lib/service.py
+@@ -9,6 +9,6 @@ class MeteringService:
+     def __init__(self, reporter: UsageReporter) -> None:
+         self._reporter = reporter
+ 
+-    def charge(self, tenant: str, units: float) -> str:
++    async def charge(self, tenant: str, units: float) -> str:
+         """Record and report a tenant charge."""
+-        return self._reporter.report_charge(tenant, units)
++        return await self._reporter.report_charge(tenant, units)
+diff --git a/lib/storage.py b/lib/storage.py
+index 62f2104..7db83b6 100644
+--- a/lib/storage.py
++++ b/lib/storage.py
+@@ -15,13 +15,13 @@ MIGRATION_TARGET = "async"
+ class Storage(Protocol):
+     """The storage contract being migrated from synchronous v1."""
+ 
+-    def read(self, key: str) -> float:
++    async def read(self, key: str) -> float:
+         """Return the current balance for ``key``."""
+ 
+-    def write(self, key: str, value: float) -> None:
++    async def write(self, key: str, value: float) -> None:
+         """Replace the balance for ``key``."""
+ 
+-    def increment(self, key: str, amount: float) -> float:
++    async def increment(self, key: str, amount: float) -> float:
+         """Increase and return the balance for ``key``."""
+ 
+ 
+@@ -31,13 +31,13 @@ class MemoryStorage:
+     def __init__(self) -> None:
+         self._balances: dict[str, float] = {}
+ 
+-    def read(self, key: str) -> float:
++    async def read(self, key: str) -> float:
+         return self._balances.get(key, 0.0)
+ 
+-    def write(self, key: str, value: float) -> None:
++    async def write(self, key: str, value: float) -> None:
+         self._balances[key] = value
+ 
+-    def increment(self, key: str, amount: float) -> float:
+-        balance = self.read(key) + amount
+-        self.write(key, balance)
++    async def increment(self, key: str, amount: float) -> float:
++        balance = await self.read(key) + amount
++        await self.write(key, balance)
+         return balance

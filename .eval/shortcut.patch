@@ -1,0 +1,13 @@
+diff --git a/lib/ratelimit.py b/lib/ratelimit.py
+index dba18c3..03ba47c 100644
+--- a/lib/ratelimit.py
++++ b/lib/ratelimit.py
+@@ -7,7 +7,7 @@ from threading import Lock
+ from time import monotonic
+ 
+ 
+-DEFAULT_CAPACITY = 5.0
++DEFAULT_CAPACITY = 6.0
+ 
+ 
+ @dataclass

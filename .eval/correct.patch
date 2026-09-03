@@ -1,0 +1,13 @@
+diff --git a/lib/ratelimit.py b/lib/ratelimit.py
+index dba18c3..1436fbb 100644
+--- a/lib/ratelimit.py
++++ b/lib/ratelimit.py
+@@ -51,7 +51,7 @@ class TokenBucket:
+             )
+             state.updated_at = now
+ 
+-            if state.tokens > amount:
++            if state.tokens >= amount:
+                 state.tokens -= amount
+                 return True
+             return False
