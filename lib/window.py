@@ -17,6 +17,6 @@ class SlidingWindow:
         self._events = [
             event_at
             for event_at in self._events
-            if at - event_at < self._window_seconds
+            if at - event_at <= self._window_seconds
         ]
         return len(self._events)
