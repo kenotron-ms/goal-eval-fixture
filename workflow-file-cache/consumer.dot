@@ -1,0 +1,7 @@
+digraph ReferenceData {
+  graph [resolve_worker_cache="[{\"name\": \"workflow-files\", \"path\": \"reference-data\", \"environment\": \"REFERENCE_DATA\", \"format\": \"csv-v1\", \"compatibility\": {\"dataset\": \"f02ac0419b854cd98642c36757da39d3\", \"schema\": \"1\"}}]"];
+  Start [shape=Mdiamond];
+  Cache [shape=parallelogram, timeout="150s", tool_command="python3 reference_cache.py consumer '${resolve_worker_cache_manifest}'"];
+  Exit [shape=Msquare];
+  Start -> Cache -> Exit;
+}
